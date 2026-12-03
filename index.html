@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il sigillo di Cangrande</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday, learning game for a classe quinta/terza: sober, a little solemn
+   IDEA the locked door of the Scaligeri library in Verona: seven seals, one per room
+   PICTURE a tall arched door with seven wax seals that light up as rooms are solved
+   COLOUR white ground, Scaligeri red, deep ink, gold for solved seals, verdigris for "giusto"
+   TYPE IM Fell English SC display + Source Sans 3 text
+   LAYOUT door band on top (door left, intro right); rooms as one calm column below; phone: stack */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131a);--ink:light-dark(#1b1a1f,#efe9ee);--mut:light-dark(#5b5660,#b6aeb8);--red:light-dark(#a3122b,#e0475f);--redbg:light-dark(#a3122b,#5c0c1a);--gold:#d4a53a;--ok:light-dark(#1f6f5e,#5cc7ad);--bad:light-dark(#b3261e,#ff8a80);--line:light-dark(#e4dfe5,#38323c);--panel:light-dark(#faf7f8,#1f1b23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--redbg);color:#fff}
+.topin{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.door{position:relative;aspect-ratio:3/4;width:100%;max-width:300px}
+.door svg{position:absolute;inset:0;width:100%;height:100%}
+.top h1{font-size:clamp(34px,5vw,52px)}
+.top p{max-width:62ch;margin:14px 0 0;color:#f6e7ea}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px}
+.stat b{display:block;font-family:"IM Fell English SC",Georgia,serif;font-size:30px;font-weight:400;color:var(--gold);white-space:nowrap}
+.stat span{font-size:14px;color:#f1d7dc}
+.rule{margin-top:18px;font-size:15px;color:#f1d7dc;max-width:62ch}
+@media(max-width:600px){.topin{grid-template-columns:1fr}.door{max-width:220px;margin:0 auto}}
+</style>
+<header class="band top">
+ <div class="topin">
+  <div class="door"><svg id="door" viewBox="0 0 300 400" role="img" aria-label="Porta con sette sigilli"></svg></div>
+  <div>
+   <h1>Il sigillo di Cangrande</h1>
+   <p>Verona, 1316. La biblioteca degli Scaligeri è chiusa da sette sigilli. Per aprirla dovete dimostrare di conoscere i trattati di Dante e, soprattutto, la lettera con cui il poeta dedica il <i>Paradiso</i> al suo signore e spiega come va letta la <i>Commedia</i>.</p>
+   <div class="stats">
+    <div class="stat"><b id="sSeals">0 / 6</b><span>sigilli spezzati</span></div>
+    <div class="stat"><b id="sTime">00:00</b><span>tempo</span></div>
+    <div class="stat"><b id="sHints">0</b><span>indizi usati</span></div>
+   </div>
+   <p class="rule">Gli errori non vi bloccano: la pagina vi dice quante risposte sono sbagliate e quali. Ogni stanza ha un indizio, se serve. Tempo indicativo: 30 minuti.</p>
+  </div>
+ </div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto}
+.room{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:clamp(18px,3vw,30px);margin-bottom:22px}
+.room.locked{opacity:.55}
+.room.locked .body{display:none}
+.rh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.num{font-family:"IM Fell English SC",Georgia,serif;font-size:34px;color:var(--red);line-height:1}
+.rh h2{font-size:clamp(26px,3.4vw,34px);flex:1}
+.badge{font-size:14px;font-weight:700;color:var(--ok);white-space:nowrap}
+.lead{color:var(--mut);margin:10px 0 4px}
+.task{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.task h3{font-family:"Source Sans 3",system-ui,sans-serif;font-weight:700;font-size:17px;line-height:1.35;margin-bottom:10px}
+.task.done h3::after{content:" ✓";color:var(--ok)}
+.item{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.item:last-child{border-bottom:0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:15px}
+.opt:hover{border-color:var(--red)}
+.opt.on{background:var(--red);border-color:var(--red);color:#fff}
+.item.wrong .txt{color:var(--bad)}
+.item.wrong .txt::before{content:"✗ ";font-weight:700}
+.mcq .opt{border-radius:8px;text-align:left;width:100%}
+.ord{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ord .n{font-family:"IM Fell English SC",Georgia,serif;font-size:22px;color:var(--red);width:1.4em}
+.mv{display:flex;gap:4px}
+.mv button{width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:18px}
+.txtin{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.txtin input{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:min(100%,240px)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.go{min-height:44px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700}
+.hint{min-height:44px;padding:10px 16px;border:1.5px dashed var(--mut);border-radius:8px;background:transparent;color:var(--mut)}
+.fb{font-size:15px;flex-basis:100%}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.hintbox{background:var(--bg);border-left:3px solid var(--gold);padding:10px 14px;margin-top:12px;font-size:15px}
+.quote{font-family:Georgia,serif;font-style:italic;background:var(--bg);border-left:3px solid var(--red);padding:10px 14px;margin:8px 0 12px}
+</style>
+<main class="band" id="rooms"></main>
+
+<style>
+.end{background:var(--redbg);color:#fff;text-align:left}
+.endin{max-width:860px;margin:0 auto}
+.end h2{font-size:clamp(30px,4vw,44px);color:var(--gold)}
+.end p{max-width:62ch;color:#f6e7ea}
+.end[hidden]{display:none}
+.reset{margin-top:10px;min-height:44px;padding:10px 18px;border:1.5px solid #f1d7dc;border-radius:8px;background:transparent;color:#fff}
+</style>
+<section class="band end" id="end" hidden>
+ <div class="endin">
+  <h2>La biblioteca è aperta</h2>
+  <p id="endTxt"></p>
+  <p>Il fine dell'opera, scrive Dante a Cangrande, è «rimuovere i viventi in questa vita dallo stato di miseria e condurli allo stato di felicità»: un fine morale e pratico, non soltanto speculativo.</p>
+  <button class="reset" id="reset">Ricomincia da capo</button>
+ </div>
+</section>
+<section class="band" style="padding-top:0"><p style="max-width:860px;margin:0 auto;color:var(--mut);font-size:14px">Fonte: manuale in adozione, Percorso 6 – Dante Alighieri (presentazione di Convivio, De vulgari eloquentia, Monarchia, Epistole; T13, Epistola a Cangrande, trad. F. Chiappelli).</p></section>
+
+<script>
+{
+const R=[
+{t:"Lo scaffale dei trattati",lead:"Sugli scaffali sono mescolate schede di tre opere. Rimettete ogni scheda al suo posto.",hint:"Due opere sono in latino, una in volgare. Solo una delle tre è compiuta. L'opera «a banchetto» ha un pubblico che non ha potuto studiare.",tasks:[
+ {k:"sort",q:"A quale opera appartiene ciascuna scheda?",cats:["Convivio","De vulgari eloquentia","Monarchia"],items:[
+  ["Prima opera dottrinaria, scritta tra il 1304 e il 1307",0],
+  ["Progettata in quindici trattati: ne furono composti solo quattro",0],
+  ["Un «banchetto» di sapienza: da qui viene il titolo",0],
+  ["Scritta in volgare per chi non ha potuto studiare a causa di «cure familiari e civili»",0],
+  ["Nobiltà non è privilegio di sangue, ma conquista personale attraverso la virtù",0],
+  ["Una «retorica» del volgare scritta però in latino, per i dotti",1],
+  ["Previsti quattro libri: si interrompe a metà del secondo",1],
+  ["Il volgare cercato deve essere «cardinale», «aulico» e «curiale»",1],
+  ["Gli italiani non hanno una corte, ma ne possiedono le «membra», sparse per la penisola",1],
+  ["L'unica delle tre opere dottrinali portata a termine",2],
+  ["Papa e imperatore non come sole e luna, ma come «due soli»",2],
+  ["Nasce dalla discesa in Italia di Enrico VII; la data di composizione è incerta",2],
+  ["All'Impero spetta la felicità terrena, alla Chiesa la beatitudine eterna",2]]}]},
+{t:"I paradossi del trattatista",lead:"Ogni opera nasconde una contraddizione apparente. Scegliete la spiegazione corretta.",hint:"Pensate sempre a chi è il destinatario di ciascuna opera e a che cosa sta maturando, nel frattempo, nella mente di Dante.",tasks:[
+ {k:"mcq",q:"Il De vulgari eloquentia esalta il volgare, eppure è scritto in latino. Perché?",o:["Perché Dante non padroneggiava ancora la prosa volgare","Perché è un trattato teorico destinato ai dotti, che andavano convinti nella loro lingua","Perché il volgare era vietato nelle opere scritte","Perché l'opera doveva essere letta dall'imperatore tedesco"],a:1},
+ {k:"mcq",q:"Il pubblico del Convivio non è quello dei chierici né quello degli intellettuali di professione (giudici, notai, professori). Chi è allora?",o:["Il popolo minuto delle città, analfabeta","I mercanti e i banchieri, la nuova classe emergente","Persone «nobili» per nascita o per virtù, capaci di accostarsi alla cultura per puro amore di conoscenza","Gli studenti delle università"],a:2},
+ {k:"mcq",q:"Secondo un'ipotesi del manuale, il Convivio resta incompiuto perché…",o:["alla fiducia nella filosofia subentra l'affidarsi alla rivelazione: la Verità rivelata (Beatrice) soppianta la Filosofia (la donna gentile)","Dante perde il manoscritto durante l'esilio","Cangrande gli chiede di dedicarsi ad altro","i fiorentini ne vietano la diffusione"],a:0},
+ {k:"mcq",q:"Anche il De vulgari si interrompe. Quale indizio ne ricava il manuale?",o:["Dante ha cambiato idea e torna a preferire il latino","Sta maturando la Commedia, opera in stile «comico» che può accogliere tutta la realtà, dalla bassezza dell'Inferno alla gloria del Paradiso","Dante giudica il volgare illustre ormai raggiunto","Il trattato era stato commissionato e il committente muore"],a:1},
+ {k:"mcq",q:"Perché il manuale definisce «regressiva» l'utopia politica della Monarchia?",o:["Perché affida tutto il potere al papa","Perché vuole abolire l'Impero","Perché tende a riportare indietro la storia, restaurando istituzioni e valori di un passato che la crisi dei due poteri universali aveva superato","Perché rifiuta la filosofia di Aristotele"],a:2}]},
+{t:"La cassetta delle lettere",lead:"Ci sono giunte tredici epistole di Dante. Rimettete in ordine la corrispondenza.",hint:"Enrico VII scende in Italia nel 1310. La lettera ai cardinali è del 1314. La lettera a Cangrande è la più tarda: fra il 1315 e il 1317.",tasks:[
+ {k:"text",q:"Le epistole sono lettere ufficiali in latino, composte secondo le regole medievali delle «artes ____». Completate.",a:["dictandi"]},
+ {k:"order",q:"Ordinate dal più antico al più recente.",items:["Il Convivio è in cantiere: Dante vuole difendere la propria fama dalle accuse dei concittadini","Tre epistole politiche: ai reggitori d'Italia, agli «scellerati» fiorentini e all'imperatore stesso","Epistola XI: un solenne rimprovero ai cardinali italiani per la sede papale trasferita ad Avignone","Lettera all'amico fiorentino: Dante rifiuta un ritorno a Firenze a condizioni che giudica infamanti","Epistola XIII: dedica del Paradiso al signore di Verona, con le indicazioni per leggere il poema"]},
+ {k:"mcq",q:"Che cosa accomuna le epistole politiche, secondo il manuale?",o:["L'ironia verso i potenti e il distacco dalla politica","Il senso della tristezza dei tempi e la coscienza di una missione profetica da compiere","La rinuncia definitiva a tornare in patria","La difesa del potere temporale del papa"],a:1}]},
+{t:"I quattro sensi",lead:"Dante scrive a Cangrande che il senso del poema non è uno solo: l'opera è «polisignificante». Per spiegarlo usa un salmo.",quote:"«All'uscita di Israele dall'Egitto, della casa di Giacobbe da una nazione barbara, la Giudea diventò il suo santuario, Israele il suo dominio»",hint:"Letterale = il fatto storico. Allegorico = Cristo. Morale = la singola anima in questa vita. Anagogico = l'anima dopo la morte, verso la gloria eterna.",tasks:[
+ {k:"sort",q:"Abbinate ogni lettura del salmo al senso corrispondente.",cats:["letterale","allegorico","morale","anagogico"],items:[
+  ["I figli d'Israele uscirono dall'Egitto al tempo di Mosè",0],
+  ["La nostra redenzione, attuata da Cristo",1],
+  ["La conversione dell'anima dal lutto e dalla miseria del peccato allo stato di grazia",2],
+  ["La liberazione dell'anima santa dalla servitù della corruttibilità terrena verso la libertà della gloria eterna",3]]},
+ {k:"text",q:"«Allegoria» viene dal greco «alleon», che in latino vuol dire «alienum», cioè «____». Completate con la parola latina.",a:["diversum"]},
+ {k:"sort",q:"Il soggetto dell'opera è duplice. Collocate ciascuna formulazione.",cats:["soggetto letterale","soggetto allegorico"],items:[
+  ["Lo stato delle anime dopo la morte, descritto in modo puro e semplice",0],
+  ["L'uomo che, meritando o demeritando con il libero arbitrio, va incontro a giusto premio o giusto castigo",1]]},
+ {k:"mcq",q:"Nel Convivio Dante distingueva l'allegoria «dei poeti» (senso letterale fittizio) da quella «dei teologi» (senso letterale reale). Qui l'esempio non viene più da un poeta, ma dalla Bibbia. Che cosa se ne ricava?",o:["Che la Commedia è un'opera di pura invenzione, una «bella menzogna»","Che il viaggio della Commedia vuole essere letto come un evento reale: Virgilio, Beatrice e san Bernardo sono figure storiche, e il poema si propone di imitare la Sacra Scrittura","Che Dante rinuncia a ogni significato allegorico","Che la Commedia va letta solo in senso letterale"],a:1}]},
+{t:"La forma",lead:"Dante distingue la «forma del trattato» (la struttura) dalla «forma di trattare» (il modo di procedere).",hint:"Le prime cinque proprietà sono quelle tradizionali della poesia: inventare, descrivere, divagare, riassumere. Le altre cinque sono operazioni da filosofo: definire, dividere, provare, confutare, portare esempi.",tasks:[
+ {k:"order",q:"La forma del trattato è triplice. Ordinate le divisioni dalla più ampia alla più piccola.",items:["Tre cantiche","Canti","Gruppi ritmici"]},
+ {k:"sort",q:"La forma di trattare è descritta con dieci aggettivi. Quali vengono dalla tradizione poetica e quali dal discorso filosofico e teologico?",cats:["tradizione poetica","discorso filosofico"],items:[["poetica",0],["inventiva (fictivus)",0],["descrittiva",0],["digressiva",0],["transuntiva",0],["definitiva",1],["divisiva",1],["probativa",1],["reprobativa",1],["esemplificativa",1]]},
+ {k:"mcq",q:"Che cosa dimostra questa doppia serie di aggettivi?",o:["Che la poesia è inferiore alla filosofia","Che la Commedia è un trattato in prosa","Che per Dante la poesia ha dignità filosofica: i poeti possono portare verità, come la Scrittura","Che Dante non sa scegliere tra poesia e filosofia"],a:2}]},
+{t:"Il titolo",lead:"«Comincia la Commedia di Dante Alighieri, fiorentino di nascita, non di costumi». Ma perché «Commedia»?",hint:"«Tragos» è il capro; «comos» il contado. La tragedia comincia bene e finisce male, la commedia il contrario. Seneca scrive tragedie, Terenzio commedie.",tasks:[
+ {k:"sort",q:"Tragedia o commedia? Smistate le caratteristiche.",cats:["tragedia","commedia"],items:[
+  ["Da «tragos» (capro) + «oda»: quasi «canto caprino», fetido",0],
+  ["Da «comos» (contado) + «oda»: quasi «canto rustico»",1],
+  ["All'inizio è ammirabile e quieta, alla fine rivoltante e terribile",0],
+  ["Comincia dalle difficoltà di un soggetto qualunque e termina felicemente",1],
+  ["Elocuzione elevata e sublime",0],
+  ["Modo di esprimersi dimesso e umile",1],
+  ["Modello: Seneca",0],
+  ["Modello: Terenzio",1]]},
+ {k:"mcq",q:"Applicate le categorie al poema. Perché il titolo è giusto?",o:["Perché il poema fa ridere","Perché la materia va dall'Inferno, orribile, al Paradiso, desiderabile, e la lingua è il volgare, in cui comunicano «anche le donnette»","Perché è scritto per essere recitato in teatro","Perché i personaggi sono tutti di bassa condizione"],a:1},
+ {k:"mcq",q:"A chi si appella Dante per giustificare la mescolanza di stile umile e sublime, vietata dalla retorica medievale più rigida?",o:["Ad Aristotele, nella Metafisica","A Orazio, nell'Arte poetica","A Virgilio, nell'Eneide","A Uguccione da Pisa"],a:1}]},
+];
+const FIN={t:"Il fine dell'opera",lead:"Ultimo sigillo. Ricomponete la frase in cui Dante dichiara il fine del poema, poi indicate a quale genere di filosofia appartiene.",hint:"La frase va dalla miseria alla felicità. Il genere di filosofia è lo stesso dell'Etica di Aristotele: riguarda l'agire, non la contemplazione.",tasks:[
+ {k:"order",q:"Ricomponete la frase.",items:["rimuovere","i viventi","in questa vita","dallo stato di miseria","e condurli","allo stato di felicità"]},
+ {k:"text",q:"Il genere di filosofia secondo cui procede l'opera è l'attività morale, ovvero «____».",a:["etica","l'etica"]},
+ {k:"text",q:"Il fine non è speculativo, ma «____» (una parola).",a:["concreto","pratico"]}]};
+R.push(FIN);
+
+const KEY="cangrande-escape-v1";
+let S={sol:{},sel:{},ord:{},hints:{},t0:Date.now(),tEnd:0};
+try{const x=JSON.parse(localStorage.getItem(KEY)||"null");if(x&&x.t0)S=x}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[«»"'.]/g,"").trim();
+const id=(r,t)=>r+"-"+t;
+const roomDone=r=>R[r].tasks.every((_,t)=>S.sol[id(r,t)]);
+const nDone=()=>R.filter((_,r)=>roomDone(r)).length;
+const unlocked=r=>r===0||roomDone(r-1);
+function shuffled(n,seed){const a=[...Array(n).keys()];let s=seed*7919+13;for(let i=n-1;i>0;i--){s=s*16807%2147483647;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}if(a.every((v,i)=>v===i)&&n>1)a.reverse();return a}
+
+function taskHTML(r,t,T){
+ const k=id(r,t),done=S.sol[k];let h=`<div class="task${done?" done":""}" id="t${k}"><h3>${esc(T.q)}</h3>`;
+ if(T.k==="sort"){
+  const ord=shuffled(T.items.length,r*10+t+1);
+  h+=ord.map(i=>{const v=(S.sel[k]||{})[i];return `<div class="item" data-i="${i}"><div class="txt">${esc(T.items[i][0])}</div><div class="opts">${T.cats.map((c,ci)=>`<button class="opt${v===ci?" on":""}" data-k="${k}" data-i="${i}" data-c="${ci}" ${done?"disabled":""}>${esc(c)}</button>`).join("")}</div></div>`}).join("");
+ }else if(T.k==="mcq"){
+  const v=S.sel[k];
+  h+=`<div class="mcq opts">${T.o.map((o,oi)=>`<button class="opt${v===oi?" on":""}" data-k="${k}" data-m="${oi}" ${done?"disabled":""}>${esc(o)}</button>`).join("")}</div>`;
+ }else if(T.k==="order"){
+  if(!S.ord[k])S.ord[k]=shuffled(T.items.length,r*10+t+3);
+  h+=S.ord[k].map((i,p)=>`<div class="ord"><span class="n">${p+1}</span><span>${esc(T.items[i])}</span><span class="mv"><button data-k="${k}" data-p="${p}" data-d="-1" aria-label="Sposta su" ${done||p===0?"disabled":""}>↑</button><button data-k="${k}" data-p="${p}" data-d="1" aria-label="Sposta giù" ${done||p===T.items.length-1?"disabled":""}>↓</button></span></div>`).join("");
+ }else{
+  h+=`<div class="txtin"><input id="in${k}" type="text" autocomplete="off" value="${esc((S.sel[k])||"")}" ${done?"disabled":""} aria-label="Risposta"></div>`;
+ }
+ h+=done?"":`<div class="act"><button class="go" data-chk="${k}">Verifica</button><span class="fb" id="fb${k}"></span></div>`;
+ return h+"</div>";
+}
+function render(){
+ document.getElementById("rooms").innerHTML=R.map((Rm,r)=>{
+  const ul=unlocked(r),dn=roomDone(r);
+  return `<section class="room${ul?"":" locked"}" id="room${r}"><div class="rh"><span class="num">${["I","II","III","IV","V","VI","VII"][r]}</span><h2>${esc(Rm.t)}</h2>${dn?'<span class="badge">Sigillo spezzato</span>':ul?"":'<span class="badge" style="color:var(--mut)">Chiusa</span>'}</div>
+  <div class="body"><p class="lead">${esc(Rm.lead)}</p>${Rm.quote?`<div class="quote">${esc(Rm.quote)}</div>`:""}
+  ${Rm.tasks.map((T,t)=>taskHTML(r,t,T)).join("")}
+  ${dn?"":`<div class="act"><button class="hint" data-h="${r}">${S.hints[r]?"Indizio":"Mostra un indizio"}</button></div>${S.hints[r]?`<div class="hintbox">${esc(Rm.hint)}</div>`:""}`}</div></section>`}).join("");
+ const n=nDone();
+ document.getElementById("sSeals").textContent=Math.min(n,R.length)+" / "+R.length;
+ document.getElementById("sHints").textContent=Object.keys(S.hints).length;
+ const end=document.getElementById("end");
+ if(n===R.length){if(!S.tEnd){S.tEnd=Date.now();save()}end.hidden=false;document.getElementById("endTxt").textContent=`Avete spezzato tutti i sigilli in ${fmt(S.tEnd-S.t0)}, con ${Object.keys(S.hints).length} indizi.`}else end.hidden=true;
+ drawDoor(n);
+}
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function drawDoor(n){
+ const N=R.length,svg=document.getElementById("door");
+ let seals="";for(let i=0;i<N;i++){const x=i%2?205:95,y=105+Math.floor(i/2)*70+(i===N-1&&N%2?0:0);const cx=N%2&&i===N-1?150:x;const on=i<n;
+  seals+=`<g transform="translate(${cx} ${y})"><circle r="27" fill="${on?"#d4a53a":"#7a0c1f"}" stroke="${on?"#f3d98a":"#3d0610"}" stroke-width="3"/><circle r="19" fill="none" stroke="${on?"#8a6a1c":"#c23a52"}" stroke-width="2" stroke-dasharray="3 3"/><text y="7" text-anchor="middle" font-family="IM Fell English SC,Georgia,serif" font-size="20" fill="${on?"#3a2a06":"#f0c9d0"}">${["I","II","III","IV","V","VI","VII"][i]}</text></g>`}
+ svg.innerHTML=`<defs><linearGradient id="wd" x1="0" x2="1"><stop offset="0" stop-color="#3a1d12"/><stop offset="1" stop-color="#5a2f1c"/></linearGradient></defs>
+ <path d="M20 400V150A130 130 0 0 1 280 150V400Z" fill="#e9dccb" opacity=".18"/>
+ <path d="M36 400V156A114 114 0 0 1 264 156V400Z" fill="url(#wd)"/>
+ <path d="M150 42V400" stroke="#24100a" stroke-width="4"/>
+ ${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${50+i*28} ${i<1||i>6?190:80+Math.abs(3.5-i)*14}V400" stroke="#2a140c" stroke-width="1.5" opacity=".6"/>`).join("")}
+ <rect x="36" y="352" width="228" height="10" fill="#24100a"/><rect x="36" y="230" width="228" height="8" fill="#24100a" opacity=".7"/>
+ ${seals}
+ <circle cx="135" cy="370" r="6" fill="#d4a53a"/><circle cx="165" cy="370" r="6" fill="#d4a53a"/>`;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="reset"){S={sol:{},sel:{},ord:{},hints:{},t0:Date.now(),tEnd:0};save();render();scrollTo({top:0,behavior:"smooth"});return}
+ if(b.dataset.h!==undefined){S.hints[b.dataset.h]=1;save();render();return}
+ const k=b.dataset.k;
+ if(b.dataset.c!==undefined){S.sel[k]=S.sel[k]||{};S.sel[k][b.dataset.i]=+b.dataset.c;save();b.parentNode.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o===b));b.closest(".item").classList.remove("wrong");return}
+ if(b.dataset.m!==undefined){S.sel[k]=+b.dataset.m;save();b.parentNode.querySelectorAll(".opt").forEach(o=>o.classList.toggle("on",o===b));return}
+ if(b.dataset.d!==undefined){const p=+b.dataset.p,q=p+ +b.dataset.d,a=S.ord[k];[a[p],a[q]]=[a[q],a[p]];save();rerender(k);return}
+ if(b.dataset.chk)check(b.dataset.chk);
+});
+document.addEventListener("input",e=>{if(e.target.id&&e.target.id.startsWith("in")){S.sel[e.target.id.slice(2)]=e.target.value;save()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id&&e.target.id.startsWith("in"))check(e.target.id.slice(2))});
+function rerender(k){const y=scrollY;render();scrollTo(0,y);const el=document.getElementById("t"+k);if(el){const f=el.querySelector("input");if(f&&!f.disabled)f.focus()}}
+function check(k){
+ const [r,t]=k.split("-").map(Number),T=R[r].tasks[t],fb=document.getElementById("fb"+k);let ok=false,msg="";
+ if(T.k==="sort"){const s=S.sel[k]||{};const wrong=T.items.map((it,i)=>s[i]===it[1]?-1:i).filter(i=>i>=0);
+  const miss=T.items.filter((_,i)=>s[i]===undefined).length;
+  if(miss){msg=`Mancano ancora ${miss} ${miss===1?"risposta":"risposte"}.`}
+  else if(wrong.length){msg=`${wrong.length} ${wrong.length===1?"scheda è fuori posto":"schede sono fuori posto"}: le trovate segnate in rosso.`;
+   document.querySelectorAll(`#t${CSS.escape(k)} .item`).forEach(el=>el.classList.toggle("wrong",wrong.includes(+el.dataset.i)))}
+  else ok=true}
+ else if(T.k==="mcq"){if(S.sel[k]===undefined)msg="Scegliete una risposta.";else if(S.sel[k]===T.a)ok=true;else msg="Non è questa. Rileggete le altre opzioni: una sola regge davvero."}
+ else if(T.k==="order"){const a=S.ord[k];const right=a.filter((v,i)=>v===i).length;if(right===a.length)ok=true;else msg=`${right} su ${a.length} sono già al posto giusto.`}
+ else{const v=norm(S.sel[k]||"");if(!v)msg="Scrivete una risposta.";else if(T.a.some(x=>norm(x)===v))ok=true;else msg="Non è la parola che cerchiamo. Controllate l'ortografia o chiedete un indizio."}
+ if(ok){S.sol[k]=1;save();const wasDone=roomDone(r);rerender(k);if(wasDone&&r+1<R.length){const nx=document.getElementById("room"+(r+1));nx&&nx.scrollIntoView({behavior:"smooth",block:"start"})}else if(wasDone){document.getElementById("end").scrollIntoView({behavior:"smooth"})}}
+ else{fb.className="fb no";fb.textContent=msg}
+}
+setInterval(()=>{document.getElementById("sTime").textContent=fmt((S.tEnd||Date.now())-S.t0)},1000);
+render();
+}
+</script>
+</body>
+</html>
